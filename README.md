@@ -127,28 +127,39 @@ Open `http://localhost:5173` in your browser.
 ---
 
 ## Screenshots / Demonstration
-<!-- Add 3–5 screenshots in ./screenshots/ and link them here -->
-- Dashboard overview (safe / warning / exceeded budget states)
-- Add / edit transaction form & validation errors
-- Filtering and category breakdown
-- Demo video / live URL (optional)
 
----
+### Dashboard — Safe Budget (`60%`, green)
+![Dashboard Safe Budget](./screenshots/01-dashboard-safe.png)
+
+### Budget Warning (`86%`, amber)
+![Budget Warning](./screenshots/02-budget-warning.png)
+
+### Budget Exceeded (`106%`, red)
+![Budget Exceeded](./screenshots/03-budget-exceeded.png)
+
+### Inline Form Validation Errors
+![Validation Errors](./screenshots/04-validation-error.png)
+
+### Mobile Responsive View & Category Breakdown (`390×844`)
+![Mobile View and Category Breakdown](./screenshots/05-mobile-view.png)
 
 ## Testing & Known Limitations
-<!-- Update this section with the actual tests you ran and bugs you fixed -->
 
-### Tested Workflows
-- [ ] Create income and expense transactions & verify persistence after refresh
-- [ ] Edit and delete transactions & verify totals/budget update correctly
-- [ ] Monthly budget alerts at `< 80%`, `80–99%`, and `>= 100%`
-- [ ] Filter by month, type, category, search keyword, and sort options
-- [ ] Validation errors for empty title, negative/zero amount, mismatched category/type, and invalid IDs
-- [ ] Graceful error banner when backend is stopped
+Detailed results are recorded in [docs/test-results.md](./docs/test-results.md).
+
+### Verified Workflows (14 / 14 Pass)
+- [x] MongoDB Atlas connection and startup DNS fallback (`BUG-01` fixed and verified)
+- [x] Health check endpoint (`GET /api/health`)
+- [x] Create, update, and delete transactions with live summary recalculation
+- [x] Monthly budget alerts at `< 80%` (green), `80–99%` (amber), and `>= 100%` (red)
+- [x] Filter by month, type, category, search keyword (including regex special characters), and sort options
+- [x] Client-side inline validation and backend `400`/`404` handling for invalid amounts, mismatched `type`/`category`, invalid month format, and invalid/nonexistent IDs
+- [x] Responsive desktop and mobile (`390×844`) layout with zero console errors
 
 ### Known Limitations
 - Single-user application (no login / JWT authentication yet).
 - Currency is currently fixed to INR (`₹`).
+- On narrow mobile viewports, the transactions table uses horizontal scrolling rather than stacked cards.
 - No CSV export or recurring transaction scheduling yet.
 
 ---
