@@ -97,10 +97,11 @@ async function getSummary(req, res, next) {
 
     if (budgetLimit !== null && budgetLimit > 0) {
       budgetRemaining = roundCurrency(budgetLimit - totalExpenses);
-      budgetUsedPercent = Math.round((totalExpenses / budgetLimit) * 100);
-      if (budgetUsedPercent >= 100) {
+      const rawUsedPercent = (totalExpenses / budgetLimit) * 100;
+      budgetUsedPercent = Math.round(rawUsedPercent);
+      if (rawUsedPercent >= 100) {
         budgetStatus = 'exceeded';
-      } else if (budgetUsedPercent >= 80) {
+      } else if (rawUsedPercent >= 80) {
         budgetStatus = 'warning';
       } else {
         budgetStatus = 'safe';

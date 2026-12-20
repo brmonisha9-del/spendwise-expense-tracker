@@ -143,18 +143,21 @@ Open `http://localhost:5173` in your browser.
 ### Mobile Responsive View & Category Breakdown (`390×844`)
 ![Mobile View and Category Breakdown](./screenshots/05-mobile-view.png)
 
+### Clear Filters Button & Graceful Backend Error Banner
+![Clear Filters and Graceful Error Banner](./screenshots/06-clear-filters.png)
+
 ## Testing & Known Limitations
 
 Detailed results are recorded in [docs/test-results.md](./docs/test-results.md).
 
-### Verified Workflows (14 / 14 Pass)
+### Verified Workflows (15 / 15 Pass)
 - [x] MongoDB Atlas connection and startup DNS fallback (`BUG-01` fixed and verified)
 - [x] Health check endpoint (`GET /api/health`)
 - [x] Create, update, and delete transactions with live summary recalculation
-- [x] Monthly budget alerts at `< 80%` (green), `80–99%` (amber), and `>= 100%` (red)
-- [x] Filter by month, type, category, search keyword (including regex special characters), and sort options
+- [x] Monthly budget alerts at `< 80%` (green), `80–99%` (amber), and `>= 100%` (red) — including unrounded threshold comparison fix (`BUG-02`) and UTC `getCurrentMonth()` consistency fix (`BUG-03`)
+- [x] Filter by month, type, category, search keyword (including regex special characters), sort options, and conditional **Clear Filters** reset (`BUG-04` prevented before shipping)
 - [x] Client-side inline validation and backend `400`/`404` handling for invalid amounts, mismatched `type`/`category`, invalid month format, and invalid/nonexistent IDs
-- [x] Responsive desktop and mobile (`390×844`) layout with zero console errors
+- [x] Responsive desktop and mobile (`390×844`) layout with zero console errors and graceful server-unreachable banner
 
 ### Known Limitations
 - Single-user application (no login / JWT authentication yet).
@@ -165,19 +168,25 @@ Detailed results are recorded in [docs/test-results.md](./docs/test-results.md).
 ---
 
 ## Code0 Usage Experience
-<!-- Replace these placeholders with the 3–5 real development activities you performed in Code0 -->
 
-### Activity 1: <Title>
-- **How Code0 helped:** ...
-- **What I independently verified:** ...
-- **Final outcome:** ...
+Full activity notes are documented in [docs/code0-activity-log.md](./docs/code0-activity-log.md).
 
-### Activity 2: <Title>
-- **How Code0 helped:** ...
-- **What I independently verified:** ...
-- **Final outcome:** ...
+### Activity 1: Diagnose & Fix MongoDB Atlas `querySrv ECONNREFUSED` on Windows
+- **How Code0 helped:** Diagnosed that Node.js `v24.18.0` defaulted `dns.getServers()` to `127.0.0.1` on Windows and suggested a targeted fallback using `dns.setServers(['8.8.8.8', '1.1.1.1'])` on `querySrv` `ECONNREFUSED` for `mongodb+srv://` URIs in `backend/src/config/db.js`.
+- **What I independently verified:** Restarted the backend (`npm run dev`), verified `GET /api/health` returned `{"status":"ok"}`, and ran 10/10 live API CRUD/validation/budget tests against MongoDB Atlas.
+- **Final outcome:** Kept and verified (`BUG-01` resolved cleanly).
 
-### Activity 3: <Title>
-- **How Code0 helped:** ...
-- **What I independently verified:** ...
-- **Final outcome:** ...
+### Activity 2: Code Graph Visualization & End-to-End Save-Flow Trace
+- **How Code0 helped:** CodeZero's local **Graph** tab visualized the architecture (13 nodes, 13 edges) separating `backend/` and `frontend/` modules. Chat also traced the save flow and drafted an activity-log entry before OpenRouter hit its daily free limit (`53/50`).
+- **What I independently verified:** Caught two AI inaccuracies before accepting: an outdated date (`2025-01-30` instead of `2026-12-20`) and a write targeting `~/.code0/scratch/...` instead of the local checkout. Checked `git diff` to confirm no unintended changes occurred.
+- **Final outcome:** Kept the Graph insight and manually corrected the log with verified dates and paths.
+
+### Activity 3: Read-Only Security & Edge-Case Review
+- **How Code0 helped:** Reviewed `budgetController.js`, `validators.js`, and `errorHandler.js` — confirmed `escapeRegex`, parameterized Mongoose queries, null-budget handling, and sanitized `500` responses are safe, while flagging two real edge cases: rounding *before* the 80%/100% threshold check and local-time `getCurrentMonth()` vs UTC query boundaries.
+- **What I independently verified:** Read the exact source lines (also noticing minor line-number drift in Code0's notes), fixed both issues, and ran unit tests confirming `79.6%` → `safe`, `80%` → `warning`, `99.5%` → `warning`, `100%` → `exceeded`, plus consistent UTC month ranges.
+- **Final outcome:** Fixed both confirmed edge cases (`BUG-02` and `BUG-03`); deferred low-priority hardening ideas.
+
+### Activity 4: Add Conditional "Clear Filters" Button (Caught Operator-Precedence Bug)
+- **How Code0 helped:** Proposed the Tailwind button styling and reset payload (`{ search: '', type: 'all', category: 'all', sort: 'newest' }`) for `frontend/src/components/TransactionList.jsx`.
+- **What I independently verified:** Caught a JavaScript operator-precedence bug in Code0's suggested JSX (`a || b || c || d && <button/>`, where `&&` binds tighter than `||` and would hide the button for `search`, `type`, and `category` filters). Extracted a clean `hasActiveFilters` boolean, placed the button in the Transactions header row, ran `npm run build` (`3.34s`), and verified all 4 filter triggers in the browser (`screenshots/06-clear-filters.png`).
+- **Final outcome:** Modified and shipped bug-free (`BUG-04` prevented before committing).

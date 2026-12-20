@@ -36,6 +36,21 @@ export default function TransactionList({
     });
   };
 
+  const hasActiveFilters =
+    filters.search !== '' ||
+    filters.type !== 'all' ||
+    filters.category !== 'all' ||
+    filters.sort !== 'newest';
+
+  const handleClearFilters = () => {
+    onFilterChange({
+      search: '',
+      type: 'all',
+      category: 'all',
+      sort: 'newest',
+    });
+  };
+
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -46,6 +61,16 @@ export default function TransactionList({
             {transactions.length === 1 ? 'record' : 'records'} found
           </p>
         </div>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={handleClearFilters}
+            className="self-start rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:self-auto"
+          >
+            Clear Filters
+          </button>
+        )}
       </div>
 
       {/* Filters */}
